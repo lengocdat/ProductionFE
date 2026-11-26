@@ -274,7 +274,7 @@ export default function LanternSky() {
 
       <footer className="ld-foot">
         <button type="button" className="ld-btn ld-btn--jade" onClick={() => { setComposing(true); setError(null); }}>🏮 Thả đèn ước nguyện</button>
-        <Link className="ld-link" href="/">Vào Đạo Tràng ngồi thiền cùng mọi người →</Link>
+        <Link className="ld-link" href="/dao-trang">Vào Đạo Tràng ngồi thiền cùng mọi người →</Link>
       </footer>
 
       {note && <div className="ld-note" role="status">{note}</div>}

@@ -4,7 +4,7 @@
   "short_name": "Cẩu Đạo Ký",
   "description": "Ngồi thiền cùng đạo hữu khắp nơi, cùng tích tu vi. Không cần đăng ký.",
   "lang": "vi",
-  "start_url": "/",
+  "start_url": "/dao-trang",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0b171b",

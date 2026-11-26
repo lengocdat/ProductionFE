@@ -165,7 +165,7 @@ export default function LinhCan({ friendRoot }: { friendRoot: RootId | null }) {
               <button type="button" className="lc-ghost" onClick={() => void copyLink()}>Thách đồng môn</button>
             </div>
             {note && <p className="lc-note" role="status">{note}</p>}
-            <a className="lc-room" href="/" onClick={() => track("linhcan_to_room", root.id)}>Vào tông môn ngồi thiền cùng mọi người →</a>
+            <a className="lc-room" href="/dao-trang" onClick={() => track("linhcan_to_room", root.id)}>Vào tông môn ngồi thiền cùng mọi người →</a>
             <button type="button" className="lc-text" onClick={restart}>Đo lại</button>
           </section>
         )}

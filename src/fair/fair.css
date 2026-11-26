@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --fp-bg: #f6f3ec;
+  --fp-card: #ffffff;
+  --fp-ink: #1d2320;
+  --fp-muted: #5f6a64;
+  --fp-line: #e2ddd2;
+  --fp-brand: #0f6b4f;
+  --fp-brand-soft: #e3f1ea;
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fp-bg);
+  color: var(--fp-ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--fp-brand); outline-offset: 3px; }
+.fp-card { background: var(--fp-card); border: 1px solid var(--fp-line); border-radius: 18px; }
+.fp-input {
+  width: 100%; min-height: 52px; padding: 0 14px; font-size: 18px;
+  background: #fff; color: var(--fp-ink); border: 1px solid var(--fp-line); border-radius: 12px;
+}
+.fp-input:focus { border-color: var(--fp-brand); outline: none; box-shadow: 0 0 0 3px var(--fp-brand-soft); }
+.fp-chip { border: 1px solid var(--fp-line); background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; }
+.fp-chip[aria-pressed="true"] { background: var(--fp-brand); border-color: var(--fp-brand); color: #fff; }
+.fp-num { font-variant-numeric: tabular-nums; }
