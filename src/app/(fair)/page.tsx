@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
+import RouteLinks from "@/fair/RouteLinks";
 import TaxiCheck from "@/fair/TaxiCheck";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Page() {
   return (
@@ -8,6 +12,7 @@ export default function Page() {
         Enter the distance, see what the meter should say, and check the price you were quoted.
       </p>
       <TaxiCheck />
+      <RouteLinks />
     </>
   );
 }

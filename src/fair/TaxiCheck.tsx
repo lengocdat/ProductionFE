@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { CITIES, type CityId, judge, meterFare, parseVnd, vnd } from "./data";
+import { busyFare, CITIES, type CityId, judge, meterFare, parseVnd, vnd } from "./data";
 import { usd, useUsdRate } from "./useUsdRate";
 import ShowCard from "./ShowCard";
 import { useSettled, useView } from "./track";
@@ -12,9 +12,9 @@ const TONE = {
   ripoff: "bg-red-50 border-red-300 text-red-900",
 } as const;
 
-export default function TaxiCheck() {
-  const [cityId, setCityId] = useState<CityId>("hcm");
-  const [km, setKm] = useState("");
+export default function TaxiCheck({ city: startCity = "hcm", km: startKm = "" }: { city?: CityId; km?: string }) {
+  const [cityId, setCityId] = useState<CityId>(startCity);
+  const [km, setKm] = useState(startKm);
   const [quote, setQuote] = useState("");
   const { vndPerUsd } = useUsdRate();
   const city = CITIES.find(c => c.id === cityId)!;
@@ -25,7 +25,9 @@ export default function TaxiCheck() {
   const verdict = fair && parsed.value > 0 ? judge(parsed.value, fair) : null;
 
   useView("taxi");
-  useSettled("fair_fare", fair ? cityId : null);
+  // A route page opens with the fare filled in; only count it once the visitor changes something.
+  const touched = km !== startKm || cityId !== startCity || quote !== "";
+  useSettled("fair_fare", fair && touched ? cityId : null);
   useSettled("fair_verdict", verdict?.level);
 
   return (
@@ -62,7 +64,7 @@ export default function TaxiCheck() {
             <p className="text-sm text-[color:var(--fp-muted)]">Fair metered fare (4-seat taxi)</p>
             <p className="fp-num text-3xl font-semibold tracking-tight">{vnd(fair)}</p>
             <p className="fp-num text-sm text-[color:var(--fp-muted)]">
-              about {usd(fair, vndPerUsd)} · up to {vnd(Math.round((fair * 1.25) / 1000) * 1000)} in heavy traffic
+              about {usd(fair, vndPerUsd)} · up to {vnd(busyFare(fair))} in heavy traffic
             </p>
           </div>
         )}

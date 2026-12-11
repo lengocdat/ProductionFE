@@ -14,7 +14,8 @@ export type Tariff = {
   after25: number;
 };
 
-export type Route = { id: string; label: string; km: number };
+/** `slug` is the public address /taxi/<slug>; keep it stable once search engines know it. */
+export type Route = { id: string; slug: string; from: string; to: string; label: string; km: number };
 
 export type City = {
   id: CityId;
@@ -34,8 +35,8 @@ export const CITIES: City[] = [
     tariff: { open: 30_500, openKm: 2, toKm12: 15_200, toKm25: 14_700, after25: 13_300 },
     source: { label: "Green SM taxi fares, Ho Chi Minh City", url: "https://www.greensm.com/vn-vi/news/bang-gia-xe-taxi-sai-gon", date: "1 Feb 2025" },
     routes: [
-      { id: "sgn-d1", label: "Tan Son Nhat Airport → Ben Thanh Market (District 1)", km: 8 },
-      { id: "sgn-bv", label: "Tan Son Nhat Airport → Bui Vien Street", km: 8.5 },
+      { id: "sgn-d1", slug: "tan-son-nhat-airport-to-ben-thanh", from: "Tan Son Nhat Airport", to: "Ben Thanh Market", label: "Tan Son Nhat Airport → Ben Thanh Market (District 1)", km: 8 },
+      { id: "sgn-bv", slug: "tan-son-nhat-airport-to-bui-vien", from: "Tan Son Nhat Airport", to: "Bui Vien Street", label: "Tan Son Nhat Airport → Bui Vien Street", km: 8.5 },
     ],
   },
   {
@@ -44,7 +45,7 @@ export const CITIES: City[] = [
     tariff: { open: 30_500, openKm: 2, toKm12: 14_700, toKm25: 13_800, after25: 11_900 },
     source: { label: "Green SM taxi fares, Hanoi", url: "https://www.greensm.com/vn-vi/news/bang-gia-xe-taxi-ha-noi", date: "25 Feb 2025" },
     routes: [
-      { id: "han-oq", label: "Noi Bai Airport → Old Quarter / Hoan Kiem Lake", km: 28 },
+      { id: "han-oq", slug: "noi-bai-airport-to-hanoi-old-quarter", from: "Noi Bai Airport", to: "Hanoi Old Quarter", label: "Noi Bai Airport → Old Quarter / Hoan Kiem Lake", km: 28 },
     ],
   },
   {
@@ -53,11 +54,16 @@ export const CITIES: City[] = [
     tariff: { open: 30_500, openKm: 2, toKm12: 15_300, toKm25: 14_000, after25: 13_000 },
     source: { label: "Green SM taxi fares (Hanoi, Da Nang, HCMC)", url: "https://www.greensm.com/vn-vi/news/gia-taxi-xanh-sm-bao-nhieu", date: "26 Jun 2023" },
     routes: [
-      { id: "dad-mk", label: "Da Nang Airport → My Khe Beach", km: 6 },
-      { id: "dad-ha", label: "Da Nang Airport → Hoi An Old Town", km: 30 },
+      { id: "dad-mk", slug: "da-nang-airport-to-my-khe-beach", from: "Da Nang Airport", to: "My Khe Beach", label: "Da Nang Airport → My Khe Beach", km: 6 },
+      { id: "dad-ha", slug: "da-nang-airport-to-hoi-an", from: "Da Nang Airport", to: "Hoi An", label: "Da Nang Airport → Hoi An Old Town", km: 30 },
     ],
   },
 ];
+
+export const ROUTES = CITIES.flatMap(city => city.routes.map(route => ({ city, route })));
+
+/** Upper end shown for heavy traffic: the same 1.25× that `judge` still calls fair. */
+export const busyFare = (fare: number) => Math.round((fare * 1.25) / 1000) * 1000;
 
 /** Metered fare in VND for `km` kilometres, rounded to the nearest 1,000. */
 export function meterFare(t: Tariff, km: number): number {
