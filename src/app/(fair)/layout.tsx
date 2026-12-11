@@ -35,7 +35,7 @@ export default function FairLayout({ children }: Readonly<{ children: React.Reac
         <main id="main-content" className="mx-auto max-w-xl px-4 pb-16 pt-4">{children}</main>
         <footer className="mx-auto max-w-xl px-4 pb-10 text-xs leading-relaxed text-[color:var(--fp-muted)]">
           Estimates from prices that companies publish. Real fares change with traffic, tolls and time of day.
-          We are not affiliated with any taxi company.
+          We are not affiliated with any taxi company. We count visits anonymously and set no cookies.
         </footer>
       </body>
     </html>

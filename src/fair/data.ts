@@ -24,7 +24,8 @@ export type City = {
   routes: Route[];
 };
 
-// Green SM "Car" (standard 4-seat electric taxi), read from Green SM's own pages on 2026-11-26.
+// Green SM "Car" (standard 4-seat electric taxi), read from Green SM's own pages on 2026-11-26
+// and re-read on 2026-12-11 (same numbers). `date` is the article's own date: no newer tariff was found.
 // Route distances are approximate road distances; the page tells people to check Google Maps.
 export const CITIES: City[] = [
   {
@@ -50,7 +51,7 @@ export const CITIES: City[] = [
     id: "danang",
     name: "Da Nang",
     tariff: { open: 30_500, openKm: 2, toKm12: 15_300, toKm25: 14_000, after25: 13_000 },
-    source: { label: "Green SM taxi fares (Hanoi, Da Nang, HCMC)", url: "https://www.greensm.com/vn-vi/news/gia-taxi-xanh-sm-bao-nhieu", date: "page not dated; read Nov 2026" },
+    source: { label: "Green SM taxi fares (Hanoi, Da Nang, HCMC)", url: "https://www.greensm.com/vn-vi/news/gia-taxi-xanh-sm-bao-nhieu", date: "26 Jun 2023" },
     routes: [
       { id: "dad-mk", label: "Da Nang Airport → My Khe Beach", km: 6 },
       { id: "dad-ha", label: "Da Nang Airport → Hoi An Old Town", km: 30 },

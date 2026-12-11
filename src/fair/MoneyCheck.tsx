@@ -3,6 +3,7 @@ import { useState } from "react";
 import { NOTES, parseVnd, vnd } from "./data";
 import { usd, useUsdRate } from "./useUsdRate";
 import ShowCard from "./ShowCard";
+import { useSettled, useView } from "./track";
 
 const short = (v: number) => (v >= 1000 ? `${v / 1000}k` : String(v));
 
@@ -17,6 +18,10 @@ export default function MoneyCheck() {
   const has = (v: number) => (count[v] ?? 0) > 0;
   // One warning per look-alike pair, even when both notes of the pair are in the pile.
   const warn = NOTES.filter(n => n.lookalike && has(n.value) && !(has(n.lookalike) && n.value < n.lookalike));
+
+  useView("money");
+  useSettled("fair_convert", parsed.value > 0 ? "used" : null);
+  useSettled("fair_count", total > 0 ? "used" : null);
 
   return (
     <div className="space-y-4">
@@ -78,7 +83,7 @@ export default function MoneyCheck() {
         </p>
       </section>
 
-      <ShowCard title="Ask for the total" vi="Tổng cộng bao nhiêu tiền ạ? Viết ra giúp em được không?" en="How much is it in total? Could you write it down for me?" />
+      <ShowCard id="total" title="Ask for the total" vi="Tổng cộng bao nhiêu tiền ạ? Viết ra giúp em được không?" en="How much is it in total? Could you write it down for me?" />
 
       <section className="fp-card space-y-2 p-5 text-[15px] leading-relaxed">
         <h2 className="text-base font-semibold">The note-swap trick</h2>

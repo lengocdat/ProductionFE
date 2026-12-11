@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { CITIES, type CityId, judge, meterFare, parseVnd, vnd } from "./data";
 import { usd, useUsdRate } from "./useUsdRate";
 import ShowCard from "./ShowCard";
+import { useSettled, useView } from "./track";
 
 const TONE = {
   fair: "bg-emerald-50 border-emerald-300 text-emerald-900",
@@ -22,6 +23,10 @@ export default function TaxiCheck() {
   const fair = kmNum > 0 && kmNum < 300 ? meterFare(city.tariff, kmNum) : 0;
   const parsed = useMemo(() => parseVnd(quote), [quote]);
   const verdict = fair && parsed.value > 0 ? judge(parsed.value, fair) : null;
+
+  useView("taxi");
+  useSettled("fair_fare", fair ? cityId : null);
+  useSettled("fair_verdict", verdict?.level);
 
   return (
     <div className="space-y-4">
@@ -82,6 +87,7 @@ export default function TaxiCheck() {
       </section>
 
       <ShowCard
+        id="driver"
         title="Show this to the driver"
         vi="Anh ơi, bật đồng hồ tính tiền giúp em nhé. Cảm ơn anh!"
         en="Please turn on the meter. Thank you!"
@@ -95,7 +101,7 @@ export default function TaxiCheck() {
           <li>Airport entry fees, tolls and late-night surcharges are not included above.</li>
         </ul>
         <p className="pt-1 text-xs text-[color:var(--fp-muted)]">
-          Fares: <a className="underline" href={city.source.url} target="_blank" rel="noopener noreferrer">{city.source.label}</a> ({city.source.date}). Route distances are approximate.
+          Fares: <a className="underline" href={city.source.url} target="_blank" rel="noopener noreferrer">{city.source.label}</a> (published {city.source.date}, the latest we could find). Today&apos;s fares may be a little higher; the Green SM app shows the current price. Route distances are approximate.
         </p>
       </section>
     </div>

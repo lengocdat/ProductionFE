@@ -12,7 +12,8 @@ type Evidence = { provider_transaction_id: number; direction: 'in' | 'out'; amou
 type AdminOrder = { id: string; user_id: number; product_id: string; product_name: string; amount: number; currency: string; status: string; created_at: string; paid_at: string | null; provider_transaction_id: number | null; refund_reason: string; refund_requested_at: string | null; refunded_at: string | null; external_reference: string | null; transfer_content: string; payment_evidence: Evidence[] };
 type Audit = { id: number; actor_id: number; request_id: string; action: string; target: string; payload: Record<string, unknown>; before_state: Record<string, unknown>; after_state: Record<string, unknown>; created_at: string };
 type Lantern = { id: number; name: string; wish: string; blessings: number; reports: number; hidden: boolean; created_at: string };
-type Overview = { page: number; page_size: number; metrics: Record<string, number>; users: Account[]; reports: Report[]; support: Support[]; feed: Feed[]; orders: AdminOrder[]; audit: Audit[]; lanterns: Lantern[] };
+type Overview = { page: number; page_size: number; metrics: Record<string, number>; users: Account[]; reports: Report[]; support: Support[]; feed: Feed[]; orders: AdminOrder[]; audit: Audit[]; lanterns: Lantern[]; fair?: FairCount[] };
+type FairCount = { day: string; event: string; variant: string; count: number };
 type Section = 'users' | 'reports' | 'feed' | 'lanterns' | 'support' | 'orders' | 'audit';
 type Draft = { type: string; label: string; payload: Record<string, unknown>; reason: string; reply: string; status: string; reference: string };
 const sections: { id: Section; label: string }[] = [{ id: 'users', label: 'Tài khoản' }, { id: 'reports', label: 'Báo cáo' }, { id: 'feed', label: 'Bảng tin' }, { id: 'lanterns', label: 'Thiên Đăng' }, { id: 'support', label: 'Hỗ trợ' }, { id: 'orders', label: 'Thanh toán' }, { id: 'audit', label: 'Nhật ký quản trị' }];
@@ -134,6 +135,7 @@ export default function Admin({ busy }: GameProps) {
     {!data ? <p className="empty">Chưa có dữ liệu quản trị được xác thực. Không hiển thị tài khoản, giao dịch hoặc báo cáo giả.</p> : <>
       <section className="stat-grid" aria-label="Số liệu vận hành">{Object.entries(metricLabels).map(([key, label]) => <div className="stat" key={key}><span className="muted">{label}</span><strong>{amount(data.metrics[key] ?? 0)}</strong></div>)}</section>
       <p className="muted">Hoạt động 24 giờ được tính theo lần cập nhật nhân vật, không phải số người đang trực tuyến. Tổng đã nhận bao gồm cả đơn đã hoàn; tiền hoàn được thống kê riêng.</p>
+      <FairTraffic rows={data.fair ?? []} />
       <nav className="tabs" aria-label="Danh mục quản trị">{sections.map(item => <button key={item.id} type="button" className={`tab ${section === item.id ? 'active' : ''}`} aria-pressed={section === item.id} onClick={() => setSection(item.id)}>{item.label} ({data[item.id].length})</button>)}</nav>
       <section className="stack" aria-label={sections.find(item => item.id === section)?.label}>
         {data[section].length === 0 && <p className="empty">Không có bản ghi phù hợp trên trang này. Thử trang trước hoặc xóa từ khóa tìm kiếm.</p>}
@@ -189,4 +191,24 @@ export default function Admin({ busy }: GameProps) {
       <div className="actions" aria-label="Phân trang"><button type="button" className="button secondary" disabled={disabled || !otpValid || data.page <= 1} onClick={() => void load(data.page - 1)}>Trang trước</button><span>Trang {data.page} · tối đa {data.page_size} bản ghi mỗi danh mục</span><button type="button" className="button secondary" disabled={disabled || !otpValid || data[section].length < data.page_size || data.page >= 100000} onClick={() => void load(data.page + 1)}>Trang tiếp</button></div>
     </>}
   </div>;
+}
+
+const fairSources: [string, string][] = [['direct', 'Vào thẳng'], ['search', 'Tìm kiếm'], ['reddit', 'Reddit'], ['social', 'Mạng xã hội'], ['ai', 'Trợ lý AI'], ['other', 'Khác']];
+
+/** Fair Price tool usage per day. Counts are page loads, not unique people. */
+function FairTraffic({ rows }: { rows: FairCount[] }) {
+  const sum = (day: string | null, event: string, variant?: string) => rows.reduce((n, r) => n + ((!day || r.day === day) && r.event === event && (!variant || r.variant === variant) ? r.count : 0), 0);
+  const days = [...new Set(rows.map(r => r.day))];
+  return <section className="panel stack" aria-labelledby="fair-traffic">
+    <h2 id="fair-traffic">Fair Price: 14 ngày gần nhất</h2>
+    {days.length === 0 ? <p className="empty">Chưa có lượt nào được ghi.</p> : <>
+      <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', textAlign: 'left' }}>
+        <thead><tr><th>Ngày</th><th>Xem trang taxi</th><th>Xem trang tiền</th><th>Đã tính cước</th><th>Đã so giá</th><th>Bị hét giá</th></tr></thead>
+        <tbody>{days.map(day => <tr key={day}><td>{day}</td><td>{amount(sum(day, 'fair_view', 'taxi'))}</td><td>{amount(sum(day, 'fair_view', 'money'))}</td><td>{amount(sum(day, 'fair_fare'))}</td><td>{amount(sum(day, 'fair_verdict'))}</td><td>{amount(sum(day, 'fair_verdict', 'over') + sum(day, 'fair_verdict', 'ripoff'))}</td></tr>)}</tbody>
+      </table></div>
+      <p>Nguồn vào: {fairSources.map(([id, label]) => `${label} ${amount(sum(null, 'fair_from', id))}`).join(' · ')}</p>
+      <p>Mở thẻ tiếng Việt: {amount(sum(null, 'fair_show'))} · Đổi tiền: {amount(sum(null, 'fair_convert'))} · Đếm tờ tiền: {amount(sum(null, 'fair_count'))}</p>
+    </>}
+    <p className="muted">Đây là lượt mở trang, không phải số người; ai cũng có thể làm số này tăng. Chỉ dùng để xem xu hướng.</p>
+  </section>;
 }
